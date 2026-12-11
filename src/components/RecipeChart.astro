@@ -1,0 +1,280 @@
+---
+export interface RecipeIngredient {
+  id: string;
+  amount?: string;
+  name: string;
+}
+
+export interface RecipeStep {
+  title: string;
+  detail?: string;
+  col: number;
+  colSpan?: number;
+  from: string;
+  to: string;
+  highlight?: boolean;
+}
+
+interface Props {
+  ingredients: RecipeIngredient[];
+  steps: RecipeStep[];
+  columnWidths?: string[];
+}
+
+const { ingredients, steps, columnWidths } = Astro.props;
+
+const numRows = ingredients.length;
+const rowById = new Map<string, number>(
+  ingredients.map((item, idx) => [item.id, idx]),
+);
+
+const maxStepEndCol = steps.reduce(
+  (max, step) => Math.max(max, step.col + (step.colSpan ?? 1) - 1),
+  1,
+);
+const totalCols = maxStepEndCol + 1;
+
+type Cell =
+  | {
+      kind: "ingredient";
+      amount?: string;
+      name: string;
+      colSpan: number;
+    }
+  | {
+      kind: "step";
+      title: string;
+      detail?: string;
+      rowSpan: number;
+      colSpan: number;
+      highlight: boolean;
+    }
+  | { kind: "covered" }
+  | { kind: "empty" };
+
+const grid: (Cell | null)[][] = Array.from({ length: numRows }, () =>
+  Array.from({ length: totalCols }, () => null),
+);
+
+for (const step of steps) {
+  const startRow = rowById.get(step.from);
+  const endRow = rowById.get(step.to);
+  if (startRow === undefined) {
+    throw new Error(`RecipeChart: unknown step.from ingredient "${step.from}"`);
+  }
+  if (endRow === undefined) {
+    throw new Error(`RecipeChart: unknown step.to ingredient "${step.to}"`);
+  }
+  if (startRow > endRow) {
+    throw new Error(
+      `RecipeChart: step "${step.title}" has from "${step.from}" after to "${step.to}"`,
+    );
+  }
+
+  const rowSpan = endRow - startRow + 1;
+  const colSpan = step.colSpan ?? 1;
+
+  for (let r = startRow; r <= endRow; r++) {
+    for (let c = step.col; c < step.col + colSpan; c++) {
+      if (grid[r][c] !== null) {
+        throw new Error(
+          `RecipeChart: overlapping step "${step.title}" at row ${r}, col ${c}`,
+        );
+      }
+      grid[r][c] = { kind: "covered" };
+    }
+  }
+
+  grid[startRow][step.col] = {
+    kind: "step",
+    title: step.title,
+    detail: step.detail,
+    rowSpan,
+    colSpan,
+    highlight: Boolean(step.highlight),
+  };
+}
+
+for (let r = 0; r < numRows; r++) {
+  let firstStepCol = totalCols;
+  for (let c = 1; c < totalCols; c++) {
+    if (grid[r][c] !== null) {
+      firstStepCol = c;
+      break;
+    }
+  }
+
+  grid[r][0] = {
+    kind: "ingredient",
+    amount: ingredients[r].amount,
+    name: ingredients[r].name,
+    colSpan: firstStepCol,
+  };
+
+  for (let c = 1; c < firstStepCol; c++) {
+    grid[r][c] = { kind: "covered" };
+  }
+}
+
+const resolvedGrid: Cell[][] = grid.map((row) =>
+  row.map((cell) => cell ?? { kind: "empty" }),
+);
+
+const stepColCount = Math.max(1, totalCols - 1);
+const defaultStepWidth = `${(70 / stepColCount).toFixed(2)}%`;
+const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => {
+  if (columnWidths && columnWidths[c]) return columnWidths[c];
+  return c === 0 ? "30%" : defaultStepWidth;
+});
+---
+
+<div class="recipe-scroll">
+  <table class="recipe-table">
+    <colgroup>
+      {resolvedColWidths.map((width) => <col style={`width: ${width};`} />)}
+    </colgroup>
+    <tbody>
+      {
+        resolvedGrid.map((row) => (
+          <tr>
+            {row.map((cell) => {
+              if (cell.kind === "covered") return null;
+
+              if (cell.kind === "ingredient") {
+                return (
+                  <td class="recipe-ingredient" colspan={cell.colSpan}>
+                    <div class="ingredient-row">
+                      <span class="ingredient-amount">{cell.amount ?? ""}</span>
+                      <span class="ingredient-name">{cell.name}</span>
+                    </div>
+                  </td>
+                );
+              }
+
+              if (cell.kind === "step") {
+                return (
+                  <td
+                    class:list={[
+                      "recipe-step",
+                      cell.highlight && "recipe-step-highlight",
+                    ]}
+                    rowspan={cell.rowSpan}
+                    colspan={cell.colSpan}
+                  >
+                    <div class="step-title">{cell.title}</div>
+                    {cell.detail && <div class="step-detail">{cell.detail}</div>}
+                  </td>
+                );
+              }
+
+              return <td class="recipe-empty" />;
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .recipe-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .recipe-table {
+    --recipe-border: #666666;
+    --recipe-border-outer: #4a4a4a;
+    --recipe-ingredient-bg: #f4f2ea;
+    --recipe-amount-color: #6b5835;
+    --recipe-name-color: #242424;
+    --recipe-step-bg: #ffffff;
+    --recipe-step-title: #1d1d1d;
+    --recipe-step-detail: #636363;
+    --recipe-highlight-bg: #eaf1e6;
+
+    width: 100%;
+    min-width: 38rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1.5px solid var(--recipe-border-outer);
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+  }
+
+  :global(.dark) .recipe-table {
+    --recipe-border: #404040;
+    --recipe-border-outer: #575757;
+    --recipe-ingredient-bg: #1e1c17;
+    --recipe-amount-color: #cbb78a;
+    --recipe-name-color: #e5e7eb;
+    --recipe-step-bg: #151515;
+    --recipe-step-title: #f3f4f6;
+    --recipe-step-detail: #a1a1aa;
+    --recipe-highlight-bg: #1b261c;
+  }
+
+  .recipe-table td {
+    border: 1px solid var(--recipe-border);
+    vertical-align: middle;
+  }
+
+  .recipe-ingredient {
+    background-color: var(--recipe-ingredient-bg);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+  }
+
+  .ingredient-row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 0.65rem;
+    align-items: baseline;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .ingredient-amount {
+    font-weight: 700;
+    color: var(--recipe-amount-color);
+    white-space: nowrap;
+  }
+
+  .ingredient-name {
+    color: var(--recipe-name-color);
+  }
+
+  .recipe-step {
+    background-color: var(--recipe-step-bg);
+    padding: 0.75rem 0.65rem;
+    text-align: center;
+  }
+
+  .recipe-step-highlight {
+    background-color: var(--recipe-highlight-bg);
+  }
+
+  .step-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--recipe-step-title);
+  }
+
+  .step-detail {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--recipe-step-detail);
+  }
+
+  .recipe-empty {
+    background-color: var(--recipe-step-bg);
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const recipes = await getCollection("recipes");
+const sortedRecipes = recipes.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title="Recipes">
+  <div class="flex flex-col">
+    <ul class="flex flex-col gap-4">
+      {
+        sortedRecipes.map((recipe) => {
+          const meta = [recipe.data.servings, recipe.data.equipment]
+            .filter(Boolean)
+            .join(" · ");
+
+          return (
+            <li>
+              <div class="flex flex-col gap-0.5">
+                <a href={`/recipes/${recipe.data.slug}`} class="font-bold">
+                  {recipe.data.title}
+                </a>
+                {meta && (
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    {meta}
+                  </div>
+                )}
+                {recipe.data.description && (
+                  <p class="text-sm mt-1">{recipe.data.description}</p>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</BaseLayout>

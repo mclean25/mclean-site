@@ -1,0 +1,120 @@
+{
+  "title": "Creamy Pressure-Cooker Thai Red Curry",
+  "slug": "thai-red-curry",
+  "pubDate": "2026-12-10",
+  "servings": "Serves 6",
+  "equipment": "Pressure cooker",
+  "description": "Creamy pressure-cooker Thai red curry with chicken fillets and tender zucchini cooked right in the pot.",
+  "columnWidths": ["34%", "14%", "18%", "18%", "16%"],
+  "ingredients": [
+    {
+      "id": "onion",
+      "amount": "1",
+      "name": "onion"
+    },
+    {
+      "id": "curry-paste",
+      "amount": "3–4 tbsp",
+      "name": "Blue Dragon Thai red curry paste"
+    },
+    {
+      "id": "chicken",
+      "amount": "600–800 g",
+      "name": "chicken fillets"
+    },
+    {
+      "id": "coconut-milk-1",
+      "amount": "1 × 400 mL",
+      "name": "coconut milk (first can)"
+    },
+    {
+      "id": "broth",
+      "amount": "1 cup",
+      "name": "broth"
+    },
+    {
+      "id": "soy-sauce",
+      "amount": "1 tbsp",
+      "name": "soy sauce"
+    },
+    {
+      "id": "brown-sugar",
+      "amount": "1 tbsp",
+      "name": "brown sugar"
+    },
+    {
+      "id": "carrots",
+      "amount": "2",
+      "name": "carrots"
+    },
+    {
+      "id": "bell-peppers",
+      "amount": "2",
+      "name": "bell peppers"
+    },
+    {
+      "id": "coconut-milk-2",
+      "amount": "1 × 400 mL",
+      "name": "coconut milk (second can)"
+    },
+    {
+      "id": "zucchini",
+      "amount": "1",
+      "name": "zucchini"
+    },
+    {
+      "id": "broccoli",
+      "amount": "as desired",
+      "name": "broccoli"
+    },
+    {
+      "id": "peas",
+      "amount": "1 cup",
+      "name": "frozen peas"
+    },
+    {
+      "id": "lime",
+      "amount": "for serving",
+      "name": "lime"
+    },
+    {
+      "id": "jasmine-rice",
+      "amount": "for serving",
+      "name": "jasmine rice"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Sauté",
+      "detail": "onion and curry paste together",
+      "col": 1,
+      "from": "onion",
+      "to": "curry-paste"
+    },
+    {
+      "title": "Pressure cook",
+      "detail": "stir everything in; high pressure 5 min, then quick-release",
+      "col": 2,
+      "from": "onion",
+      "to": "bell-peppers"
+    },
+    {
+      "title": "Simmer",
+      "detail": "on Sauté, 4–6 min, until vegetables are tender and chicken is cooked through",
+      "col": 3,
+      "from": "onion",
+      "to": "peas"
+    },
+    {
+      "title": "Finish & serve",
+      "detail": "finish with a squeeze of lime and serve over jasmine rice",
+      "col": 4,
+      "from": "onion",
+      "to": "jasmine-rice",
+      "highlight": true
+    }
+  ],
+  "notes": [
+    "Adding the zucchini after pressure cooking keeps it from getting mushy."
+  ]
+}
