@@ -1,21 +1,37 @@
 <svg
-  viewBox="0 0 96 28"
+  viewBox="0 -9 96 37"
   width="192"
   aria-hidden="true"
   fill="currentColor"
   shape-rendering="crispEdges"
 >
   <defs>
+    <clipPath id="horizon">
+      <rect y="-9" width="96" height="29" />
+    </clipPath>
     <path
       id="fir"
       d="M3 0h1v2h1v2h1v1H5v1h1v2h1v1H4v2H3V9H0V8h1V6h1V5H1V4h1V2h1z"
     />
   </defs>
 
-  <!-- Sunset behind the mountains -->
-  <path fill="var(--accent)" d="M57 3h6v1h2v1h1v2h1v6H53V7h1V5h1V4h2z" />
+  <!-- The mountains hide the sun and moon below the horizon. -->
+  <g class="sky" clip-path="url(#horizon)">
+    <path
+      class="moon"
+      fill="var(--moon)"
+      d="M58 -6h4v1h-2v2h-1v4h1v2h2v1h4V3h2v2h-1v1h-1v1h-2v1h-7V7h-2V5h-1V3h-1v-5h1v-2h2v-1h2z"
+    />
+    <path
+      class="sun"
+      fill="var(--sun)"
+      d="M58 -4h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4V7h-2V6h-1V4h-1V0h1v-2h1v-1h2z
+         M59 -9h2v3h-2z M59 10h2v3h-2z M49 1h3v2h-3z M68 1h3v2h-3z
+         M52 -6h2v2h-2z M66 -6h2v2h-2z M52 8h2v2h-2z M66 8h2v2h-2z"
+    />
+  </g>
   <path
-    opacity=".32"
+    fill="color-mix(in srgb, currentColor 32%, var(--bg-color))"
     d="M0 20h6v-2h4v-2h4v-2h3v-2h4v2h4v2h10v-2h6v-2h4v-2h3V8h3v2h2v2h4v2h4v-2h3v-2h5V8h3v2h3v2h3v2h5v6z"
   />
   <path d="M9 20h7v-2h4v-2h3v-2h3v-2h2v-2h2V8h2V6h2V4h3v2h2v2h2v2h2v2h3v2h3v2h4v2h5v2z" />
@@ -27,7 +43,7 @@
   <!-- Shore and reflections -->
   <path d="M57 20v-1h6v-2h5v-1h5v-2h9v2h6v2h8v2zM3 20h30v1H3zm69 0h22v1H72zM14 23h14v1H14zm17-1h11v1H31zm38 1h16v1H69zm-44 3h9v1h-9zm37-1h10v1H62z" />
   <path
-    fill="var(--accent)"
+    class="reflection"
     d="M49 21h17v1H49zm4 2h9v1h-9zm-3 2h7v1h-7zm4 2h6v1h-6z"
   />
   <use href="#fir" x="5" y="9" />
@@ -39,7 +55,62 @@
 
 <style>
   svg {
-    width: min(42%, 12rem);
+    width: 100%;
     height: auto;
+  }
+
+  .moon,
+  :global(.dark) .sun {
+    opacity: 0;
+  }
+
+  :global(.dark) .moon {
+    opacity: 1;
+  }
+
+  .reflection {
+    fill: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.theme-transition) .sun,
+    :global(html.theme-transition.dark) .moon {
+      animation: rise 260ms 130ms ease-out both;
+    }
+
+    :global(html.theme-transition) .moon,
+    :global(html.theme-transition.dark) .sun {
+      animation: set 200ms ease-in both;
+    }
+
+    .reflection {
+      transition: fill 390ms;
+    }
+  }
+
+  @keyframes set {
+    from {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    45% {
+      transform: translate(7px, 3px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(16px, 30px);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translate(-18px, 30px);
+    }
+    55% {
+      transform: translate(-8px, 3px);
+    }
+    to {
+      transform: translate(0, 0);
+    }
   }
 </style>

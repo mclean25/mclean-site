@@ -15,7 +15,9 @@
 :root {
   color-scheme: light;
   --bg-color: #faf9f6;
-  --accent: #d95421;
+  --sun: #d95421;
+  --moon: #b9d9ff;
+  --accent: var(--sun);
   --surface-color: #f8f8f7;
   --border-color: #d6d4ce;
   --text-color: #141414;
@@ -30,7 +32,7 @@
 .dark {
   color-scheme: dark;
   --bg-color: #171715;
-  --accent: #ff8755;
+  --accent: var(--moon);
   --surface-color: #19191c;
   --border-color: #44443f;
   --text-color: #f4f4f5;
@@ -38,7 +40,7 @@
   --link-color: #f4f4f5;
   --link-decoration: #5e5d57;
 
-  --inline-code-color: #f87171;
+  --inline-code-color: var(--accent);
   --inline-code-background: #232326;
 }
 

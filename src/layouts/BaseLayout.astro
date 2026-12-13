@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import Landscape from "../components/Landscape.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { formatDate } from "../utils/formatDate";
 
@@ -127,22 +126,19 @@ const isActive = (href: string) =>
   <body>
     <div class:list={["site", { wide }]}>
       <header>
-        <div class="flex items-end justify-between gap-3">
+        <div class="flex items-center justify-between gap-3">
           <a href="/" class="name">
             alex mclean<span aria-hidden="true">_</span>
           </a>
-          <Landscape />
-        </div>
-        <div class="navigation">
-          <nav aria-label="Primary">
-            {navLinks.map(({ href, label }) => (
-              <a href={href} aria-current={isActive(href) ? "page" : undefined}>
-                {label}
-              </a>
-            ))}
-          </nav>
           <ThemeToggle />
         </div>
+        <nav class="navigation" aria-label="Primary">
+          {navLinks.map(({ href, label }) => (
+            <a href={href} aria-current={isActive(href) ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main>
@@ -216,12 +212,15 @@ const isActive = (href: string) =>
   }
 
   .navigation {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.25rem;
+    margin-top: 2.25rem;
     flex-wrap: wrap;
     border-bottom: 1px solid var(--border-color);
+  }
+
+  @media (min-width: 68rem) {
+    .site:not(.wide) .navigation {
+      margin-top: 1.25rem;
+    }
   }
 
   nav {
@@ -273,9 +272,8 @@ const isActive = (href: string) =>
       width: calc(100% - 1.5rem);
     }
 
-    .navigation nav {
+    .navigation {
       gap: 0.5rem;
-      flex-wrap: wrap;
     }
   }
 </style>
