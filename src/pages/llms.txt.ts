@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const content = `# Alex McLean
 
-> Personal site of Alex McLean, a finance grad turned full-stack software engineer in Vancouver, Canada, leading engineering at Understory.
+> Personal site of Alex McLean, a finance grad turned full-stack software engineer in Vancouver, Canada. He is a Lead Engineer at [Cozee](https://getcozee.ai).
 
 ## Pages
 
