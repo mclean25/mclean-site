@@ -8,34 +8,42 @@ const sortedRecipes = recipes.sort(
 );
 ---
 
-<BaseLayout title="Recipes">
-  <div class="flex flex-col">
-    <ul class="flex flex-col gap-4">
-      {
-        sortedRecipes.map((recipe) => {
-          const meta = [recipe.data.servings, recipe.data.equipment]
-            .filter(Boolean)
-            .join(" · ");
+<BaseLayout
+  title="Recipes"
+  description="Favourite recipes formatted as visual step charts."
+>
+  <ul class="divide-y divide-[var(--border-color)]">
+    {
+      sortedRecipes.map((recipe) => {
+        const meta = [recipe.data.servings, recipe.data.equipment]
+          .filter(Boolean)
+          .join(" · ");
 
-          return (
-            <li>
-              <div class="flex flex-col gap-0.5">
-                <a href={`/recipes/${recipe.data.slug}`} class="font-bold">
+        return (
+          <li class="py-4 first:pt-0 last:pb-0">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-6">
+                <a
+                  href={`/recipes/${recipe.data.slug}`}
+                  class="font-semibold w-fit"
+                >
                   {recipe.data.title}
                 </a>
                 {meta && (
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-[var(--text-muted)] shrink-0">
                     {meta}
-                  </div>
-                )}
-                {recipe.data.description && (
-                  <p class="text-sm mt-1">{recipe.data.description}</p>
+                  </span>
                 )}
               </div>
-            </li>
-          );
-        })
-      }
-    </ul>
-  </div>
+              {recipe.data.description && (
+                <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+                  {recipe.data.description}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
 </BaseLayout>

@@ -14,36 +14,79 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"recipes">;
 
 const recipe = Astro.props;
-const { title, servings, equipment, ingredients, steps, columnWidths, notes } =
-  recipe.data;
+const {
+  title,
+  slug,
+  pubDate,
+  description,
+  servings,
+  equipment,
+  ingredients,
+  steps,
+  columnWidths,
+  notes,
+} = recipe.data;
 
 const subtitleParts = [
   servings,
   equipment,
   "Read left to right: each box combines everything to its left.",
 ].filter(Boolean);
+
+const recipeUrl = new URL(`/recipes/${slug}/`, Astro.site ?? "https://mclean.sh").href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  name: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  url: recipeUrl,
+  recipeYield: servings,
+  author: {
+    "@type": "Person",
+    name: "Alex McLean",
+    url: "https://mclean.sh/",
+  },
+  recipeIngredient: ingredients.map((item) =>
+    item.amount ? `${item.amount} ${item.name}` : item.name,
+  ),
+  recipeInstructions: steps.map((step) => ({
+    "@type": "HowToStep",
+    name: step.title,
+    text: step.detail ? `${step.title}: ${step.detail}` : step.title,
+  })),
+};
 ---
 
-<BaseLayout title={title} wide={true}>
+<BaseLayout
+  title={title}
+  description={description}
+  wide={true}
+  structuredData={structuredData}
+>
   <div class="flex flex-col gap-5">
-    <p class="text-sm text-gray-600 dark:text-gray-400">
+    <p class="text-sm text-[var(--text-muted)]">
       {subtitleParts.join(" · ")}
     </p>
 
-    <RecipeChart
-      ingredients={ingredients}
-      steps={steps}
-      columnWidths={columnWidths}
-    />
+    <div>
+      <p class="text-xs text-[var(--text-muted)] mb-2 sm:hidden">
+        Scroll horizontally to view all steps →
+      </p>
+      <RecipeChart
+        ingredients={ingredients}
+        steps={steps}
+        columnWidths={columnWidths}
+      />
+    </div>
 
     {
       notes && notes.length > 0 && (
-        <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+        <div class="text-sm text-[var(--text-muted)] space-y-1.5 border-l-2 border-[var(--border-color)] pl-4 py-0.5">
           {notes.map((note) => (
-            <p>
-              <span class="font-semibold text-gray-900 dark:text-gray-100">
-                Note:
-              </span>{" "}
+            <p class="leading-relaxed">
+              <span class="font-semibold text-[var(--text-color)]">Note:</span>{" "}
               {note}
             </p>
           ))}
@@ -51,8 +94,13 @@ const subtitleParts = [
       )
     }
 
-    <div class="pt-2 text-sm">
-      <a href="/recipes">← all recipes</a>
+    <div class="mt-4 pt-6 border-t border-[var(--border-color)] text-sm">
+      <a
+        href="/recipes"
+        class="no-underline text-[var(--text-muted)] hover:text-[var(--text-color)]"
+      >
+        ← all recipes
+      </a>
     </div>
   </div>
 </BaseLayout>

@@ -1,33 +1,39 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
+import { formatDate } from "../../utils/formatDate";
+
 const posts = await getCollection("posts");
 const sortedPosts = posts.sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---
 
-<BaseLayout title="Posts">
-  <div class="flex flex-col">
-    <ul class="flex flex-col gap-2">
-      {
-        sortedPosts.map((post) => (
-          <li>
-            <div>
-              <a href={`/posts/${post.id}`}>
-                <div>{post.data.title}</div>
+<BaseLayout title="Posts" description="Writing on software engineering, tooling, and TypeScript.">
+  <ul class="divide-y divide-[var(--border-color)]">
+    {
+      sortedPosts.map((post) => (
+        <li class="py-4 first:pt-0 last:pb-0">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-6">
+              <a href={`/posts/${post.id}`} class="font-semibold w-fit">
+                {post.data.title}
               </a>
-              <div class="text-gray-500">
-                {post.data.pubDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </div>
+              <time
+                datetime={post.data.pubDate.toISOString()}
+                class="text-xs text-[var(--text-muted)] tabular-nums shrink-0"
+              >
+                {formatDate(post.data.pubDate)}
+              </time>
             </div>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+            {post.data.description && (
+              <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+                {post.data.description}
+              </p>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
 </BaseLayout>

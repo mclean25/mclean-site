@@ -8,9 +8,18 @@ interface Props {
 const { title, url, description } = Astro.props;
 ---
 
-<li>
-  <div class="flex flex-col">
-    <a target="_blank" href={url} class="font-bold hover:underline">{title}</a>
-    <span>{description}</span>
+<li class="py-4 first:pt-0 last:pb-0">
+  <div class="flex flex-col gap-1">
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href={url}
+      class="font-semibold w-fit"
+    >
+      {title}
+    </a>
+    <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+      {description}
+    </p>
   </div>
 </li>

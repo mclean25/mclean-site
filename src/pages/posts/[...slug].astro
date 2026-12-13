@@ -1,7 +1,5 @@
 ---
-import "../../styles/global.css";
-import { type CollectionEntry, getCollection } from "astro:content";
-import { render } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
 
@@ -12,16 +10,50 @@ export async function getStaticPaths() {
     props: post,
   }));
 }
+
 type Props = CollectionEntry<"posts">;
 
 const post = Astro.props;
 const { Content } = await render(post);
+const postUrl = new URL(`/posts/${post.id}/`, Astro.site ?? "https://mclean.sh").href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  url: postUrl,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": postUrl,
+  },
+  author: {
+    "@type": "Person",
+    name: "Alex McLean",
+    url: "https://mclean.sh/",
+  },
+};
 ---
 
-<BaseLayout {...post.data}>
-  <div class="min-h-[calc(100vh-8rem)] w-full max-w-full overflow-hidden">
+<BaseLayout
+  title={post.data.title}
+  pubDate={post.data.pubDate}
+  description={post.data.description}
+  structuredData={structuredData}
+>
+  <article>
     <Prose>
       <Content />
     </Prose>
-  </div>
+
+    <div class="mt-10 pt-6 border-t border-[var(--border-color)] text-sm">
+      <a
+        href="/posts"
+        class="no-underline text-[var(--text-muted)] hover:text-[var(--text-color)]"
+      >
+        ← all posts
+      </a>
+    </div>
+  </article>
 </BaseLayout>

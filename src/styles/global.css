@@ -4,86 +4,141 @@
 @import "./fonts.css";
 
 @theme inline {
-  --font-oswald: "oswald", sans-serif;
+  --font-mono: "OpenMono", ui-monospace, monospace;
+  --color-background: var(--bg-color);
+  --color-surface: var(--surface-color);
+  --color-border: var(--border-color);
+  --color-foreground: var(--text-color);
+  --color-muted: var(--text-muted);
 }
 
 :root {
-  --bg-color: #ffffff;
-  --text-color: #000000;
-  --text-muted: #6b7280;
-  --link-color: #000000;
+  color-scheme: light;
+  --bg-color: #faf9f6;
+  --accent: #d95421;
+  --surface-color: #f8f8f7;
+  --border-color: #d6d4ce;
+  --text-color: #141414;
+  --text-muted: #5e5d57;
+  --link-color: #141414;
+  --link-decoration: #aaa9a2;
 
-  --inline-code-color: #eb5757;
-  --inline-code-background: #ededeb;
+  --inline-code-color: #c93b3b;
+  --inline-code-background: #f1f1ef;
 }
 
 .dark {
-  --bg-color: #121212;
-  --text-color: #f3f4f6;
-  --text-muted: #9ca3af;
-  --link-color: #f3f4f6;
+  color-scheme: dark;
+  --bg-color: #171715;
+  --accent: #ff8755;
+  --surface-color: #19191c;
+  --border-color: #44443f;
+  --text-color: #f4f4f5;
+  --text-muted: #aaa9a2;
+  --link-color: #f4f4f5;
+  --link-decoration: #5e5d57;
 
-  --inline-code-color: #eb5757;
-  --inline-code-background: #292928;
+  --inline-code-color: #f87171;
+  --inline-code-background: #232326;
 }
 
-body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
+@layer base {
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  html {
+    font-family: var(--font-mono);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.75;
+  }
+
+  /* Unified link styling */
+  a {
+    color: var(--link-color);
+    text-decoration-line: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--accent);
+    transition:
+      color 0.15s ease,
+      text-decoration-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Subtle external link indicator */
+  a[target="_blank"]::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 0.16em;
+    font-size: 0.78em;
+    line-height: 1;
+    opacity: 0.55;
+    text-decoration: none;
+    transition:
+      transform 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  a[target="_blank"]:hover::after {
+    opacity: 0.95;
+    transform: translate(1px, -1px);
+  }
+}
+
+html.theme-transition,
+html.theme-transition body {
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-  overflow-x: hidden;
-  width: 100%;
-  overflow-y: auto;
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
-/* Add icon to links that open in new tabs */
-a[target="_blank"]::after {
-  content: " ↗";
-  display: inline-block;
-  font-size: 0.8em;
-  vertical-align: super;
+@layer components {
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 0.375rem;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .icon-button:hover {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+  }
+
+  .icon-button:focus-visible {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px;
+  }
 }
 
-a {
-  text-decoration: underline;
-  color: var(--link-color);
-}
-
-.theme-toggle {
-  border: none;
-  background: none;
-  cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 0.25rem;
-  transition: background-color 0.3s ease;
-}
-
-.theme-toggle:hover {
-  background-color: rgba(128, 128, 128, 0.1);
-}
-
-/* Custom dark mode prose styles */
-.dark .prose {
-  color: var(--text-color);
-}
-
-.dark .prose p,
-.dark .prose li,
-.dark .prose h1,
-.dark .prose h2,
-.dark .prose h3,
-.dark .prose h4,
-.dark .prose h5,
-.dark .prose h6,
-.dark .prose strong,
-.dark .prose blockquote {
-  color: var(--text-color);
-}
-
+/* Prose typography */
 .prose {
   color: var(--text-color);
+  max-width: 100%;
+  line-height: 1.75;
 }
 
 .prose p,
@@ -100,47 +155,94 @@ a {
 }
 
 .prose p {
-  text-align: justify;
+  text-align: left;
+  overflow-wrap: break-word;
 }
 
-.prose code {
+.prose h2 {
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.015em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose h3 {
+  font-weight: 600;
+  font-size: 1.125rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose a {
+  color: var(--link-color);
+  text-decoration-line: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-decoration);
+  font-weight: 500;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose ul > li::marker,
+.prose ol > li::marker {
+  color: var(--text-muted);
+}
+
+.prose blockquote {
+  border-left-color: var(--border-color);
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+.prose hr {
+  border-color: var(--border-color);
+}
+
+.prose img {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+}
+
+/* Inline code */
+.prose :not(pre) > code {
   color: var(--inline-code-color);
   background-color: var(--inline-code-background);
-  padding: 0.25rem;
+  padding: 0.14rem 0.38rem;
   border-radius: 0.25rem;
-  &::before,
-  &::after {
-    content: none;
-  }
-}
-
-.prose .astro-code {
-  background-color: transparent;
-  overflow-x: auto;
-  max-width: 100%;
-}
-
-.prose .astro-code code {
-  background-color: transparent;
-  white-space: pre;
-}
-
-.prose pre {
-  overflow-x: auto;
-  max-width: 100%;
-  white-space: pre-wrap;
-}
-
-/* Special handling for code blocks */
-.prose pre code {
-  overflow-x: auto;
-  white-space: pre;
-  width: 100%;
-  display: block;
-}
-
-/* Special handling for inline code */
-.prose :not(pre) > code {
+  font-size: 0.875em;
+  font-weight: 500;
   white-space: normal;
   word-break: break-word;
+}
+
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+
+/* Code blocks */
+.prose pre {
+  color-scheme: dark;
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  padding: 1rem 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.prose pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: 400;
+  white-space: pre;
+  display: block;
 }

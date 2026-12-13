@@ -9,6 +9,7 @@ const posts = defineCollection({
     title: z.string(),
     slug: z.string(),
     pubDate: z.coerce.date(),
+    description: z.string().optional(),
   }),
 });
 

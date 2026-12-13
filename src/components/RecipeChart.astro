@@ -128,55 +128,92 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
 });
 ---
 
-<div class="recipe-scroll">
-  <table class="recipe-table">
-    <colgroup>
-      {resolvedColWidths.map((width) => <col style={`width: ${width};`} />)}
-    </colgroup>
-    <tbody>
-      {
-        resolvedGrid.map((row) => (
-          <tr>
-            {row.map((cell) => {
-              if (cell.kind === "covered") return null;
+<div class="recipe-frame">
+  <div class="recipe-scroll">
+    <table class="recipe-table">
+      <colgroup>
+        {resolvedColWidths.map((width) => <col style={`width: ${width};`} />)}
+      </colgroup>
+      <tbody>
+        {
+          resolvedGrid.map((row) => (
+            <tr>
+              {row.map((cell) => {
+                if (cell.kind === "covered") return null;
 
-              if (cell.kind === "ingredient") {
-                return (
-                  <td class="recipe-ingredient" colspan={cell.colSpan}>
-                    <div class="ingredient-row">
-                      <span class="ingredient-amount">{cell.amount ?? ""}</span>
-                      <span class="ingredient-name">{cell.name}</span>
-                    </div>
-                  </td>
-                );
-              }
+                if (cell.kind === "ingredient") {
+                  return (
+                    <td class="recipe-ingredient" colspan={cell.colSpan}>
+                      <div class="ingredient-row">
+                        <span class="ingredient-amount">
+                          {cell.amount ?? ""}
+                        </span>
+                        <span class="ingredient-name">{cell.name}</span>
+                      </div>
+                    </td>
+                  );
+                }
 
-              if (cell.kind === "step") {
-                return (
-                  <td
-                    class:list={[
-                      "recipe-step",
-                      cell.highlight && "recipe-step-highlight",
-                    ]}
-                    rowspan={cell.rowSpan}
-                    colspan={cell.colSpan}
-                  >
-                    <div class="step-title">{cell.title}</div>
-                    {cell.detail && <div class="step-detail">{cell.detail}</div>}
-                  </td>
-                );
-              }
+                if (cell.kind === "step") {
+                  return (
+                    <td
+                      class:list={[
+                        "recipe-step",
+                        cell.highlight && "recipe-step-highlight",
+                      ]}
+                      rowspan={cell.rowSpan}
+                      colspan={cell.colSpan}
+                    >
+                      <div class="step-title">{cell.title}</div>
+                      {cell.detail && (
+                        <div class="step-detail">{cell.detail}</div>
+                      )}
+                    </td>
+                  );
+                }
 
-              return <td class="recipe-empty" />;
-            })}
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+                return <td class="recipe-empty" />;
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <style>
+  .recipe-frame {
+    --recipe-border: #d8d4c8;
+    --recipe-border-outer: #c5bfb0;
+    --recipe-ingredient-bg: #f6f4ec;
+    --recipe-ingredient-hover: #efeade;
+    --recipe-amount-color: #6b5835;
+    --recipe-name-color: #1f1f1f;
+    --recipe-step-bg: #ffffff;
+    --recipe-step-title: #171717;
+    --recipe-step-detail: #57575c;
+    --recipe-highlight-bg: #ebf2e7;
+
+    border: 1px solid var(--recipe-border-outer);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--recipe-step-bg);
+  }
+
+  :global(.dark) .recipe-frame {
+    --recipe-border: #2c2c30;
+    --recipe-border-outer: #3d3d42;
+    --recipe-ingredient-bg: #1c1a15;
+    --recipe-ingredient-hover: #24211a;
+    --recipe-amount-color: #cbb78a;
+    --recipe-name-color: #e5e7eb;
+    --recipe-step-bg: #141416;
+    --recipe-step-title: #f4f4f5;
+    --recipe-step-detail: #a1a1aa;
+    --recipe-highlight-bg: #19251b;
+  }
+
   .recipe-scroll {
     width: 100%;
     overflow-x: auto;
@@ -184,40 +221,11 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
   }
 
   .recipe-table {
-    --recipe-border: #666666;
-    --recipe-border-outer: #4a4a4a;
-    --recipe-ingredient-bg: #f4f2ea;
-    --recipe-amount-color: #6b5835;
-    --recipe-name-color: #242424;
-    --recipe-step-bg: #ffffff;
-    --recipe-step-title: #1d1d1d;
-    --recipe-step-detail: #636363;
-    --recipe-highlight-bg: #eaf1e6;
-
     width: 100%;
     min-width: 38rem;
     border-collapse: collapse;
+    border-style: hidden;
     table-layout: fixed;
-    border: 1.5px solid var(--recipe-border-outer);
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
-  }
-
-  :global(.dark) .recipe-table {
-    --recipe-border: #404040;
-    --recipe-border-outer: #575757;
-    --recipe-ingredient-bg: #1e1c17;
-    --recipe-amount-color: #cbb78a;
-    --recipe-name-color: #e5e7eb;
-    --recipe-step-bg: #151515;
-    --recipe-step-title: #f3f4f6;
-    --recipe-step-detail: #a1a1aa;
-    --recipe-highlight-bg: #1b261c;
   }
 
   .recipe-table td {
@@ -229,6 +237,11 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
     background-color: var(--recipe-ingredient-bg);
     padding: 0.55rem 0.75rem;
     text-align: left;
+    transition: background-color 0.15s ease;
+  }
+
+  .recipe-table tr:hover .recipe-ingredient {
+    background-color: var(--recipe-ingredient-hover);
   }
 
   .ingredient-row {
@@ -237,7 +250,7 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
     column-gap: 0.65rem;
     align-items: baseline;
     font-size: 0.8125rem;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .ingredient-amount {
@@ -252,7 +265,7 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
 
   .recipe-step {
     background-color: var(--recipe-step-bg);
-    padding: 0.75rem 0.65rem;
+    padding: 0.8rem 0.7rem;
     text-align: center;
   }
 
@@ -270,7 +283,7 @@ const resolvedColWidths: string[] = Array.from({ length: totalCols }, (_, c) => 
   .step-detail {
     margin-top: 0.3rem;
     font-size: 0.78rem;
-    line-height: 1.4;
+    line-height: 1.45;
     color: var(--recipe-step-detail);
   }
 
